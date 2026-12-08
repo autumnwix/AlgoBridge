@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#edf4f0" />
+  <meta name="description" content="AlgoBridge — learn to turn word problems into algorithmic solutions." />
+  <title>AlgoBridge · EX001 Guided Practice</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AlgoBridge home">
+      <span class="brand-symbol" aria-hidden="true">A<span class="brand-dot">·</span></span>
+      <span class="brand-word">algo<span>bridge</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="topbar-note">LEARN TO THINK BEFORE YOU CODE</span>
+      <span class="demo-pill"><span class="online-dot"></span> Guest preview</span>
+      <button class="outline-small" id="restartTop" type="button" hidden>New attempt</button>
+    </div>
+  </header>
+
+  <main class="shell" id="appRoot">
+    <aside class="sidebar" id="sidebar">
+      <div class="eyebrow">YOUR LEARNING PATH</div>
+      <h2 class="sidebar-title">From words<br/>to solutions.</h2>
+      <p class="sidebar-subtitle">Learn to recognize the structure behind an algorithmic problem.</p>
+      <div id="phaseNav" class="phase-list" aria-label="Learning phases"></div>
+      <div class="sidebar-bottom">
+        <div class="tiny-label">PROGRESS</div>
+        <div class="progress-line"><div id="sidebarProgress" class="progress-fill" style="width:0%"></div></div>
+        <div id="sidebarProgressText" class="small-muted">0 / 15 activities</div>
+        <div class="rail-footnote">No account needed for this demo. You can return to this activity in this browser for 7 days.</div>
+      </div>
+    </aside>
+
+    <section class="workspace" aria-live="polite">
+      <div id="welcome" class="welcome-screen">
+        <div class="tagline"><span class="accent-dash"></span> EX001 · GUIDED EXERCISE</div>
+        <div class="hero-text">
+          <h1>Every algorithm<br/>starts with a <em>question.</em></h1>
+          <p>Read a problem, find its important facts, choose an algorithm, and build a solution — step by step.</p>
+        </div>
+        <div class="welcome-card">
+          <div class="welcome-kicker">TODAY'S CHALLENGE</div>
+          <h2>Packing a Backpack</h2>
+          <p>You're planning a hike. Your backpack has a weight limit. Choose items with the greatest total value. How would you solve it?</p>
+          <div class="welcome-stats"><span>7 steps</span><span>15 short activities</span><span>No code typing</span></div>
+          <button class="primary" id="startBtn" type="button">Start guided practice <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="welcome-bottom">Built around EX001 v1 · This is a working guest-mode prototype</div>
+      </div>
+
+      <div id="exerciseView" hidden>
+        <div class="exercise-heading">
+          <div class="breadcrumb"><span>EX001</span><span class="crumb-chevron">›</span><span id="phaseCrumb">Understand</span><span class="crumb-chevron">›</span><span id="stageCrumb">U01</span></div>
+          <div class="phase-caption" id="phaseCaption">STEP 1 OF 13</div>
+        </div>
+        <div class="heading-line">
+          <div>
+            <div class="eyebrow" id="stageBadge">UNDERSTAND · U01</div>
+            <h1 class="stage-title" id="stageTitle" tabindex="-1">Identify the goal</h1>
+            <p class="stage-prompt" id="stagePrompt">What is the problem asking you to optimize?</p>
+          </div>
+        </div>
+        <div class="stage-progress" role="progressbar" aria-label="Overall exercise progress" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progressBar"><div id="progressBarFill"></div></div>
+
+        <div class="learning-card">
+          <div class="card-topline">
+            <div class="question-label"><span class="question-icon">?</span> <span id="taskLabel">ACTIVITY 01</span></div>
+            <div class="task-counter" id="taskCounter">Activity 1 of 1</div>
+          </div>
+          <h2 class="task-prompt" id="taskPrompt">Choose the main objective.</h2>
+          <div id="taskControls" class="task-controls"></div>
+          <div id="feedback" class="feedback" hidden aria-live="polite"></div>
+          <div class="task-actions">
+            <button class="primary" id="submitBtn" type="button" disabled>Check answer <span aria-hidden="true">→</span></button>
+            <button class="primary" id="continueBtn" type="button" hidden>Continue <span aria-hidden="true">→</span></button>
+            <span id="actionStatus" class="small-muted"></span>
+          </div>
+        </div>
+
+        <div class="hints-card" id="hintsCard">
+          <div class="hints-header">
+            <div>
+              <div class="hints-title">Need a hint?</div>
+              <p>Try once, then open a hint if you need one.</p>
+            </div>
+            <button id="hintBtn" class="secondary-btn" type="button">Reveal next hint</button>
+          </div>
+          <div id="hintsList"></div>
+          <button id="supportBtn" type="button" class="support-btn" hidden>Show explanation and continue</button>
+        </div>
+        <div id="visualPanel" class="visual-panel" hidden></div>
+      </div>
+
+      <div id="completeView" class="complete-screen" hidden>
+        <div class="completion-icon">✓</div>
+        <div class="tagline"><span class="accent-dash"></span> EX001 COMPLETE</div>
+        <h1>From a problem<br/>to a <em>solution.</em></h1>
+        <p class="complete-intro">You started with a word problem and built a working solution. Here's the summary.</p>
+        <div id="summaryStats" class="summary-stats"></div>
+        <div id="blueprint" class="blueprint"></div>
+        <div id="mistakeSummary" class="mistake-summary"></div>
+        <div class="completion-buttons">
+          <button class="primary" id="restartFinal" type="button">Practice again <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="problem-panel" id="problemPanel">
+      <div class="eyebrow">THE PROBLEM</div>
+      <div class="problem-top">
+        <div class="small-muted">EXERCISE 001</div>
+        <h2>Packing a<br/>Backpack</h2>
+        <div class="problem-difficulty"><span class="difficulty-circle"></span> Introductory</div>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <svg viewBox="0 0 250 150" width="100%" role="presentation"><defs><linearGradient id="mount" x1="0" x2="1"><stop stop-color="#d4e5df"/><stop offset="1" stop-color="#aacdc0"/></linearGradient></defs><path d="M1 121L75 43 112 85 152 19 249 126V150H1Z" fill="url(#mount)" opacity=".7"/><path d="M50 142L117 74 151 105 197 56 250 135V150H50Z" fill="#9ab6aa" opacity=".65"/><rect x="102" y="56" width="58" height="79" rx="17" fill="#194b3f"/><path d="M113 60C113 32 149 33 149 59" fill="none" stroke="#194b3f" stroke-width="11"/><rect x="107" y="77" width="48" height="54" rx="9" fill="#256654"/><rect x="116" y="93" width="29" height="23" rx="5" fill="#78b79e"/><rect x="112" y="70" width="39" height="7" rx="3" fill="#d8e8dc"/><path d="M106 89l-12 17 M158 89l12 17" fill="none" stroke="#e0c795" stroke-width="7" stroke-linecap="round"/></svg>
+      </div>
+      <p class="problem-description" id="problemDescription">You're preparing for a hiking trip with a limited-capacity backpack. Each item has a weight and usefulness value. Choose whole items to maximize usefulness without exceeding the limit.</p>
+      <div class="problem-terms">
+        <div class="section-eyebrow">AVAILABLE ITEMS</div>
+        <div class="item-heading"><span>ITEM</span><span>WEIGHT</span><span>VALUE</span></div>
+        <div class="item-line"><span><span class="item-blob blob-a"></span> Item A</span><span>2</span><span>3</span></div>
+        <div class="item-line"><span><span class="item-blob blob-b"></span> Item B</span><span>3</span><span>4</span></div>
+        <div class="item-line"><span><span class="item-blob blob-c"></span> Item C</span><span>4</span><span>5</span></div>
+        <div class="capacity-info"><span>BACKPACK CAPACITY</span><strong>7</strong></div>
+      </div>
+      <div id="problemTip" class="problem-tip"><span class="tip-icon">✳</span> Before choosing an algorithm, make sure you understand what the problem is really asking.</div>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="alert" hidden></div>
+</body>
+</html>

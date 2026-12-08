@@ -1,0 +1,1306 @@
+{
+  "schema_version": "1.1",
+  "exercise_key": "EX001",
+  "version": 2,
+  "title": "Packing a Backpack",
+  "category": "dynamic_programming",
+  "difficulty": "easy",
+  "problem": {
+    "statement": "You have a backpack that can carry at most 7 units of weight. Each item has a weight and a value. Choose whole items to get the greatest total value without going over the weight limit. You may take each item once or not at all.",
+    "input_description": "Item A: weight 2, value 3; item B: weight 3, value 4; item C: weight 4, value 5; capacity W = 7.",
+    "output_description": "The maximum total value of a valid selection.",
+    "constraints": [
+      "Each item can be chosen at most once.",
+      "Items cannot be split.",
+      "Total weight must be at most 7.",
+      "All weights and values are positive integers."
+    ],
+    "examples": [
+      {
+        "input": "Item A (weight 2, value 3), capacity 2",
+        "output": "3",
+        "explanation": "A fits and has value 3."
+      }
+    ]
+  },
+  "cases": {
+    "main": {
+      "weights": [
+        2,
+        3,
+        4
+      ],
+      "values": [
+        3,
+        4,
+        5
+      ],
+      "capacity": 7,
+      "item_ids": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  },
+  "skill_codes": [
+    "SK01",
+    "SK02",
+    "SK03",
+    "SK04",
+    "SK05",
+    "SK06",
+    "SK07",
+    "SK08"
+  ],
+  "disclosure": {
+    "reveal_algorithm_at_stage": "S01",
+    "hide_future_tasks": true,
+    "hide_validation_config": true
+  },
+  "stages": [
+    {
+      "stage_key": "U01",
+      "position": 1,
+      "phase": "understand",
+      "kind": "core",
+      "title": "What is the goal?",
+      "prompt": "Read the backpack problem. Start with what you need to find.",
+      "skill_codes": [
+        "SK01"
+      ],
+      "response_type": "single_choice",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "main",
+            "type": "single_choice",
+            "prompt": "What should your solution maximize?",
+            "config": {
+              "options": [
+                {
+                  "id": "count",
+                  "label": "How many items are packed"
+                },
+                {
+                  "id": "value",
+                  "label": "The total value of packed items"
+                },
+                {
+                  "id": "min_weight",
+                  "label": "The total weight saved"
+                },
+                {
+                  "id": "fill",
+                  "label": "The exact weight of 7"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "main": {
+            "validator": "choice_equals",
+            "expected": "value",
+            "correct_feedback": "Yes. Find the greatest total value while keeping total weight at most 7.",
+            "incorrect_feedback": "Look for the quantity the problem asks you to make as large as possible.",
+            "diagnostics": {
+              "count": "OBJECTIVE_MISIDENTIFIED",
+              "min_weight": "OBJECTIVE_MISIDENTIFIED",
+              "fill": "EXACT_VS_UPPER_BOUND"
+            },
+            "diagnostic_feedback": {
+              "OBJECTIVE_MISIDENTIFIED": "The goal is to maximize value, not item count or minimum weight.",
+              "EXACT_VS_UPPER_BOUND": "At most 7 means any total weight from 0 to 7 is allowed."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "Look for the words “greatest total ...”."
+        },
+        {
+          "level": 2,
+          "text": "Value is the goal. Weight is a limit."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "U02",
+      "position": 2,
+      "phase": "understand",
+      "kind": "core",
+      "title": "Find the useful facts",
+      "prompt": "Not every word gives you a new rule. Sort these four facts.",
+      "skill_codes": [
+        "SK01",
+        "SK02"
+      ],
+      "response_type": "classification",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "classify",
+            "type": "classification",
+            "prompt": "For each phrase, choose its role in the problem.",
+            "config": {
+              "items": [
+                {
+                  "id": "weight",
+                  "label": "Each item has a weight"
+                },
+                {
+                  "id": "maximize",
+                  "label": "Get the greatest total value"
+                },
+                {
+                  "id": "limit",
+                  "label": "Total weight cannot exceed 7"
+                },
+                {
+                  "id": "once",
+                  "label": "Each item can be taken once or skipped"
+                }
+              ],
+              "categories": [
+                {
+                  "id": "input",
+                  "label": "Given information"
+                },
+                {
+                  "id": "objective",
+                  "label": "Goal"
+                },
+                {
+                  "id": "constraint",
+                  "label": "Limit"
+                },
+                {
+                  "id": "decision_rule",
+                  "label": "Choice rule"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "classify": {
+            "validator": "mapping_equals",
+            "expected": {
+              "limit": "constraint",
+              "once": "decision_rule",
+              "weight": "input",
+              "maximize": "objective"
+            },
+            "correct_feedback": "Good. You separated what is given, what to maximize, and what choices are allowed.",
+            "incorrect_feedback": "Ask: is this a given number, a goal, a limit, or a rule about choosing items?",
+            "diagnostics": {
+              "maximize": "OBJECTIVE_CONSTRAINT_CONFUSION",
+              "once": "BINARY_DECISION_NOT_RECOGNIZED"
+            },
+            "diagnostic_feedback": {
+              "OBJECTIVE_CONSTRAINT_CONFUSION": "The goal is to maximize value; the capacity is a limit.",
+              "BINARY_DECISION_NOT_RECOGNIZED": "Once means an item cannot be selected repeatedly."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "The goal says what to maximize. A limit says what is allowed."
+        },
+        {
+          "level": 2,
+          "text": "“Each item can be used once” describes a take-or-skip choice."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "C01",
+      "position": 3,
+      "phase": "constraints",
+      "kind": "core",
+      "title": "Name the inputs",
+      "prompt": "Algorithms use input values. Match the names to the values in this example.",
+      "skill_codes": [
+        "SK02",
+        "SK03"
+      ],
+      "response_type": "matching",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "parameters",
+            "type": "matching",
+            "prompt": "Match each input name with its value.",
+            "config": {
+              "items": [
+                {
+                  "id": "n",
+                  "label": "n — number of items"
+                },
+                {
+                  "id": "w",
+                  "label": "weights"
+                },
+                {
+                  "id": "v",
+                  "label": "values"
+                },
+                {
+                  "id": "W",
+                  "label": "W — backpack capacity"
+                }
+              ],
+              "targets": [
+                {
+                  "id": "count3",
+                  "label": "3"
+                },
+                {
+                  "id": "weights234",
+                  "label": "[2,3,4]"
+                },
+                {
+                  "id": "values345",
+                  "label": "[3,4,5]"
+                },
+                {
+                  "id": "capacity7",
+                  "label": "7"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "parameters": {
+            "validator": "mapping_equals",
+            "expected": {
+              "n": "count3",
+              "w": "weights234",
+              "v": "values345",
+              "W": "capacity7"
+            },
+            "correct_feedback": "Correct. n is the number of items and W is the weight limit.",
+            "incorrect_feedback": "Read the item table and capacity before matching the symbols.",
+            "diagnostics": {
+              "w": "WEIGHT_VALUE_SWAPPED",
+              "v": "WEIGHT_VALUE_SWAPPED",
+              "W": "CAPACITY_ITEM_COUNT_CONFUSION"
+            },
+            "diagnostic_feedback": {
+              "WEIGHT_VALUE_SWAPPED": "Weights describe cost in capacity; values describe benefit.",
+              "CAPACITY_ITEM_COUNT_CONFUSION": "n counts items; W is the capacity."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "Count A, B and C to find n."
+        },
+        {
+          "level": 2,
+          "text": "The weight list comes from the weight column, not the value column."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "C03",
+      "position": 4,
+      "phase": "constraints",
+      "kind": "core",
+      "title": "Write the goal and limit",
+      "prompt": "Let xᵢ be 1 if item i is chosen, and 0 otherwise. Use the menus to complete two expressions.",
+      "skill_codes": [
+        "SK03"
+      ],
+      "response_type": "composite",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "objective",
+            "type": "formula_slots",
+            "prompt": "Complete the goal: [direction] Σ [attribute] × xᵢ.",
+            "config": {
+              "slots": [
+                {
+                  "id": "direction",
+                  "label": "Optimization direction",
+                  "choices": [
+                    {
+                      "id": "max",
+                      "label": "Maximize"
+                    },
+                    {
+                      "id": "min",
+                      "label": "Minimize"
+                    }
+                  ]
+                },
+                {
+                  "id": "attribute",
+                  "label": "Coefficient",
+                  "choices": [
+                    {
+                      "id": "v",
+                      "label": "Value vᵢ"
+                    },
+                    {
+                      "id": "w",
+                      "label": "Weight wᵢ"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "task_key": "capacity_constraint",
+            "type": "formula_slots",
+            "prompt": "Complete the weight limit: Σ [attribute] × xᵢ [relation] W.",
+            "config": {
+              "slots": [
+                {
+                  "id": "attribute",
+                  "label": "Coefficient",
+                  "choices": [
+                    {
+                      "id": "v",
+                      "label": "Value vᵢ"
+                    },
+                    {
+                      "id": "w",
+                      "label": "Weight wᵢ"
+                    }
+                  ]
+                },
+                {
+                  "id": "relation",
+                  "label": "Inequality",
+                  "choices": [
+                    {
+                      "id": "le",
+                      "label": "≤"
+                    },
+                    {
+                      "id": "ge",
+                      "label": "≥"
+                    },
+                    {
+                      "id": "eq",
+                      "label": "="
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "objective": {
+            "validator": "slot_map_equals",
+            "expected": {
+              "direction": "max",
+              "attribute": "v"
+            },
+            "correct_feedback": "Yes. We maximize the sum of the values of chosen items.",
+            "incorrect_feedback": "Use item values to measure the benefit you want to maximize.",
+            "diagnostics": {
+              "direction": "OBJECTIVE_DIRECTION_ERROR",
+              "attribute": "OBJECTIVE_ATTRIBUTE_CONFUSION"
+            },
+            "diagnostic_feedback": {
+              "OBJECTIVE_DIRECTION_ERROR": "The problem asks for the greatest value, so choose Maximize.",
+              "OBJECTIVE_ATTRIBUTE_CONFUSION": "Value belongs in the goal; weight belongs in the limit.",
+              "CONSTRAINT_INEQUALITY_ERROR": "At most W uses ≤, not ≥ or =."
+            }
+          },
+          "capacity_constraint": {
+            "validator": "slot_map_equals",
+            "expected": {
+              "attribute": "w",
+              "relation": "le"
+            },
+            "correct_feedback": "Yes. The total chosen weight must be at most W.",
+            "incorrect_feedback": "The capacity limits the sum of selected weights.",
+            "diagnostics": {
+              "relation": "CONSTRAINT_INEQUALITY_ERROR"
+            },
+            "diagnostic_feedback": {
+              "OBJECTIVE_DIRECTION_ERROR": "The problem asks for the greatest value, so choose Maximize.",
+              "OBJECTIVE_ATTRIBUTE_CONFUSION": "Value belongs in the goal; weight belongs in the limit.",
+              "CONSTRAINT_INEQUALITY_ERROR": "At most W uses ≤, not ≥ or =."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "The goal uses values. The limit uses weights."
+        },
+        {
+          "level": 2,
+          "text": "“At most W” means less than or equal to W."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "P02",
+      "position": 5,
+      "phase": "pattern",
+      "kind": "core",
+      "title": "Try a selection",
+      "prompt": "Try combinations of A, B, and C. Find the best valid choice.",
+      "skill_codes": [
+        "SK04"
+      ],
+      "response_type": "subset_selection",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "subset",
+            "type": "subset_selection",
+            "prompt": "Which items give the greatest value without going over weight 7?",
+            "config": {
+              "items": [
+                {
+                  "id": "A",
+                  "label": "A",
+                  "weight": 2,
+                  "value": 3
+                },
+                {
+                  "id": "B",
+                  "label": "B",
+                  "weight": 3,
+                  "value": 4
+                },
+                {
+                  "id": "C",
+                  "label": "C",
+                  "weight": 4,
+                  "value": 5
+                }
+              ],
+              "capacity": 7,
+              "show_running_totals": true
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "subset": {
+            "validator": "subset_optimal",
+            "expected": {
+              "case_ref": "main",
+              "allow_ties": true
+            },
+            "correct_feedback": "B and C weigh 3 + 4 = 7 and have value 4 + 5 = 9.",
+            "incorrect_feedback": "Compare the values of valid selections, not just their weights.",
+            "diagnostics": {
+              "infeasible": "FEASIBILITY_IGNORED",
+              "feasible_suboptimal": "OPTIMAL_VS_FEASIBLE_CONFUSION"
+            },
+            "diagnostic_feedback": {
+              "FEASIBILITY_IGNORED": "This selection is over the weight limit.",
+              "OPTIMAL_VS_FEASIBLE_CONFUSION": "It fits, but another selection gives a greater total value."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "A valid selection does not exceed weight 7."
+        },
+        {
+          "level": 2,
+          "text": "Try B and C together, then compare their total value."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "M02",
+      "position": 6,
+      "phase": "compare",
+      "kind": "core",
+      "title": "Does this greedy choice work?",
+      "prompt": "A greedy rule picks the remaining item with the highest value/weight ratio. It chooses A, then B, for value 7. You found B + C with value 9.",
+      "skill_codes": [
+        "SK05"
+      ],
+      "response_type": "single_choice",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "guarantee",
+            "type": "single_choice",
+            "prompt": "What can you conclude from this example?",
+            "config": {
+              "options": [
+                {
+                  "id": "yes",
+                  "label": "Choosing the highest value/weight ratio always gives the best answer."
+                },
+                {
+                  "id": "no",
+                  "label": "This greedy rule can miss the best answer."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "guarantee": {
+            "validator": "choice_equals",
+            "expected": "no",
+            "correct_feedback": "Right. A greedy rule can make a good local choice and still miss the best total value.",
+            "incorrect_feedback": "A + B gives 7, but B + C gives 9. One counterexample is enough to disprove “always”.",
+            "diagnostics": {
+              "yes": "GREEDY_ALWAYS_OPTIMAL"
+            },
+            "diagnostic_feedback": {
+              "GREEDY_ALWAYS_OPTIMAL": "A local choice is not always part of the optimal solution."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "Compare 7 with 9."
+        },
+        {
+          "level": 2,
+          "text": "If a rule fails on one input, it is not guaranteed to work on all inputs."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "S01",
+      "position": 7,
+      "phase": "strategy",
+      "kind": "core",
+      "title": "Choose a method",
+      "prompt": "Exhaustive search checks every selection. Dynamic programming saves answers to smaller subproblems. Which exact method would you use, and why?",
+      "skill_codes": [
+        "SK05"
+      ],
+      "response_type": "strategy_decision",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "decision",
+            "type": "strategy_decision",
+            "prompt": "Choose one exact method and the reasons that support it.",
+            "config": {
+              "strategies": [
+                {
+                  "id": "brute",
+                  "label": "Exhaustive subset search"
+                },
+                {
+                  "id": "ratio",
+                  "label": "Greedy by value/weight ratio"
+                },
+                {
+                  "id": "dp",
+                  "label": "Dynamic Programming"
+                }
+              ],
+              "reasons": [
+                {
+                  "id": "exact",
+                  "label": "Can guarantee an optimal result"
+                },
+                {
+                  "id": "reuse",
+                  "label": "Reuses overlapping subproblems"
+                },
+                {
+                  "id": "exponential",
+                  "label": "May explore exponentially many subsets"
+                },
+                {
+                  "id": "always_greedy",
+                  "label": "Locally best ratio guarantees the optimum"
+                }
+              ]
+            }
+          }
+        ],
+        "reveal_after_completion": {
+          "algorithm_name": "0/1 Knapsack",
+          "guided_strategy": "Dynamic Programming"
+        }
+      },
+      "validation_config": {
+        "tasks": {
+          "decision": {
+            "validator": "strategy_rationale",
+            "expected": {
+              "accepted": {
+                "dp": {
+                  "required_reasons": [
+                    "exact",
+                    "reuse"
+                  ],
+                  "outcome": "correct"
+                },
+                "brute": {
+                  "required_reasons": [
+                    "exact",
+                    "exponential"
+                  ],
+                  "outcome": "valid_alternative"
+                }
+              },
+              "guided_target": "dp"
+            },
+            "correct_feedback": "Dynamic programming gives an exact result and reuses answers to smaller problems.",
+            "incorrect_feedback": "Pick reasons that describe the method you selected. Greedy by ratio is not guaranteed to be exact.",
+            "diagnostics": {
+              "ratio": "GREEDY_ALWAYS_OPTIMAL"
+            },
+            "diagnostic_feedback": {
+              "GREEDY_ALWAYS_OPTIMAL": "The example already shows why ratio-based greedy selection can fail."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "This is the 0/1 Knapsack problem. Next we will build a dynamic programming solution."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "An exact method is guaranteed to find the best value."
+        },
+        {
+          "level": 2,
+          "text": "Exhaustive search is exact. Dynamic programming is also exact here and reuses subproblem results."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "S02",
+      "position": 8,
+      "phase": "strategy",
+      "kind": "core",
+      "title": "Define a subproblem",
+      "prompt": "A DP table stores the best value for a smaller problem.",
+      "skill_codes": [
+        "SK05",
+        "SK06"
+      ],
+      "response_type": "single_choice",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "meaning",
+            "type": "single_choice",
+            "prompt": "What does dp[i][c] mean?",
+            "config": {
+              "options": [
+                {
+                  "id": "at_most",
+                  "label": "Maximum value from first i items with capacity at most c"
+                },
+                {
+                  "id": "exact",
+                  "label": "Value of a selection weighing exactly c"
+                },
+                {
+                  "id": "number",
+                  "label": "Number of possible subsets"
+                },
+                {
+                  "id": "total",
+                  "label": "Sum of all item values"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "meaning": {
+            "validator": "choice_equals",
+            "expected": "at_most",
+            "correct_feedback": "Yes. dp[i][c] is the best value from the first i items with capacity at most c.",
+            "incorrect_feedback": "The table stores the best value, not the number of subsets or an exact required weight."
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "i tells us how many items are available; c is the capacity limit."
+        },
+        {
+          "level": 2,
+          "text": "The cell stores the maximum value for those two limits."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "K02",
+      "position": 9,
+      "phase": "skeleton",
+      "kind": "core",
+      "title": "Make the take-or-skip rule",
+      "prompt": "For each item, either skip it or take it (only if its weight fits).",
+      "skill_codes": [
+        "SK06"
+      ],
+      "response_type": "formula_slots",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "recurrence",
+            "type": "formula_slots",
+            "prompt": "Complete the recurrence for dp[i][c] using the menus.",
+            "config": {
+              "slots": [
+                {
+                  "id": "skip",
+                  "label": "Skip item i",
+                  "choices": [
+                    {
+                      "id": "prior_same",
+                      "label": "dp[i−1][c]"
+                    },
+                    {
+                      "id": "same_row",
+                      "label": "dp[i][c]"
+                    }
+                  ]
+                },
+                {
+                  "id": "take_prev",
+                  "label": "Take item i, previous item layer",
+                  "choices": [
+                    {
+                      "id": "prior_row",
+                      "label": "i−1"
+                    },
+                    {
+                      "id": "same_row",
+                      "label": "i"
+                    }
+                  ]
+                },
+                {
+                  "id": "take_capacity",
+                  "label": "Capacity after taking",
+                  "choices": [
+                    {
+                      "id": "minus_weight",
+                      "label": "c−wᵢ"
+                    },
+                    {
+                      "id": "same",
+                      "label": "c"
+                    },
+                    {
+                      "id": "plus_weight",
+                      "label": "c+wᵢ"
+                    }
+                  ]
+                },
+                {
+                  "id": "combine",
+                  "label": "Combine valid options",
+                  "choices": [
+                    {
+                      "id": "max",
+                      "label": "max(skip,take)"
+                    },
+                    {
+                      "id": "min",
+                      "label": "min(skip,take)"
+                    },
+                    {
+                      "id": "sum",
+                      "label": "skip+take"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "recurrence": {
+            "validator": "slot_map_equals",
+            "expected": {
+              "skip": "prior_same",
+              "take_prev": "prior_row",
+              "take_capacity": "minus_weight",
+              "combine": "max"
+            },
+            "correct_feedback": "Correct. Skip uses the previous row; take adds the item value to a previous-row state with less capacity.",
+            "incorrect_feedback": "To avoid taking an item twice, both choices must use results from the previous item row.",
+            "diagnostics": {
+              "take_prev": "DP_ITEM_REUSE_ERROR",
+              "take_capacity": "DP_CAPACITY_INDEX_ERROR",
+              "combine": "MAX_MIN_CONFUSION"
+            },
+            "diagnostic_feedback": {
+              "DP_ITEM_REUSE_ERROR": "Using the current row for take can count an item more than once.",
+              "DP_CAPACITY_INDEX_ERROR": "Taking an item reduces the available capacity.",
+              "MAX_MIN_CONFUSION": "Keep the larger value when the goal is to maximize."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "Skipping leaves capacity unchanged. Taking reduces capacity by the item weight."
+        },
+        {
+          "level": 2,
+          "text": "The take term uses i−1 because an item may be taken only once."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "K03",
+      "position": 10,
+      "phase": "skeleton",
+      "kind": "core",
+      "title": "Fill the pseudocode",
+      "prompt": "Now connect the rule to an algorithm. You do not need to type any code.",
+      "skill_codes": [
+        "SK06"
+      ],
+      "response_type": "code_fill",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "pseudocode",
+            "type": "code_fill",
+            "prompt": "Choose a line for each blank. The program fills a 2D DP table.",
+            "config": {
+              "language": "pseudocode",
+              "lines": [
+                {
+                  "indent": 0,
+                  "text": "Create dp[0..n][0..W] and fill it with 0"
+                },
+                {
+                  "indent": 0,
+                  "text": "for i = 1 to n:"
+                },
+                {
+                  "indent": 1,
+                  "text": "for c = 0 to W:"
+                },
+                {
+                  "indent": 2,
+                  "before": "dp[i][c] = ",
+                  "slot": "skip"
+                },
+                {
+                  "indent": 2,
+                  "text": "if w[i] <= c:"
+                },
+                {
+                  "indent": 3,
+                  "before": "dp[i][c] = max(dp[i][c], ",
+                  "slot": "take",
+                  "after": ")"
+                },
+                {
+                  "indent": 0,
+                  "before": "return ",
+                  "slot": "result"
+                }
+              ],
+              "slots": [
+                {
+                  "id": "skip",
+                  "label": "Skip item i",
+                  "choices": [
+                    {
+                      "id": "previous",
+                      "label": "dp[i−1][c]"
+                    },
+                    {
+                      "id": "same",
+                      "label": "dp[i][c]"
+                    },
+                    {
+                      "id": "zero",
+                      "label": "0"
+                    }
+                  ]
+                },
+                {
+                  "id": "take",
+                  "label": "Take item i",
+                  "choices": [
+                    {
+                      "id": "previous",
+                      "label": "v[i] + dp[i−1][c−w[i]]"
+                    },
+                    {
+                      "id": "reuse",
+                      "label": "v[i] + dp[i][c−w[i]]"
+                    },
+                    {
+                      "id": "no_capacity",
+                      "label": "v[i] + dp[i−1][c]"
+                    }
+                  ]
+                },
+                {
+                  "id": "result",
+                  "label": "Return the answer",
+                  "choices": [
+                    {
+                      "id": "bottom_right",
+                      "label": "dp[n][W]"
+                    },
+                    {
+                      "id": "previous_row",
+                      "label": "dp[n−1][W]"
+                    },
+                    {
+                      "id": "first_row",
+                      "label": "dp[0][W]"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "pseudocode": {
+            "validator": "slot_map_equals",
+            "expected": {
+              "skip": "previous",
+              "take": "previous",
+              "result": "bottom_right"
+            },
+            "correct_feedback": "Good. Each row uses the previous row so an item cannot be chosen twice. The answer is dp[n][W].",
+            "incorrect_feedback": "Check where the skip and take values come from, and which cell contains the final answer.",
+            "diagnostics": {
+              "skip": "DP_SKIP_REFERENCE_ERROR",
+              "take": "DP_ITEM_REUSE_ERROR",
+              "result": "DP_FINAL_CELL_ERROR"
+            },
+            "diagnostic_feedback": {
+              "DP_SKIP_REFERENCE_ERROR": "Skipping an item keeps the best value from the previous row.",
+              "DP_ITEM_REUSE_ERROR": "Using dp[i] in the take expression can reuse the same item.",
+              "DP_FINAL_CELL_ERROR": "The answer for all n items and capacity W is dp[n][W]."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "Skip item i by keeping the answer from row i−1."
+        },
+        {
+          "level": 2,
+          "text": "For take, also use row i−1; return the cell for n items and capacity W."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "K04",
+      "position": 11,
+      "phase": "skeleton",
+      "kind": "core",
+      "title": "Try the DP table",
+      "prompt": "Use take or skip to calculate two table cells. Earlier rows are useful here.",
+      "skill_codes": [
+        "SK07"
+      ],
+      "response_type": "composite",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "probe_2_5",
+            "type": "state_prediction",
+            "prompt": "After A and B, what is dp[2][5]? (A: weight 2, value 3; B: weight 3, value 4)",
+            "config": {
+              "case_ref": "main",
+              "row": 2,
+              "capacity": 5
+            }
+          },
+          {
+            "task_key": "probe_3_7",
+            "type": "state_prediction",
+            "prompt": "Now add C (weight 4, value 5). What is dp[3][7]?",
+            "config": {
+              "case_ref": "main",
+              "row": 3,
+              "capacity": 7
+            }
+          }
+        ],
+        "visualization": {
+          "type": "dp_table",
+          "case_ref": "main",
+          "unlock": "on_stage_active",
+          "reveal": "after_task_attempt"
+        }
+      },
+      "validation_config": {
+        "tasks": {
+          "probe_2_5": {
+            "validator": "trace_value",
+            "expected": {
+              "case_ref": "main",
+              "row": 2,
+              "capacity": 5
+            },
+            "correct_feedback": "Correct. Compare skipping this item with taking it (if it fits).",
+            "incorrect_feedback": "Try both choices: skip the item, or take its value plus the best earlier state."
+          },
+          "probe_3_7": {
+            "validator": "trace_value",
+            "expected": {
+              "case_ref": "main",
+              "row": 3,
+              "capacity": 7
+            },
+            "correct_feedback": "Correct. Compare skipping this item with taking it (if it fits).",
+            "incorrect_feedback": "Try both choices: skip the item, or take its value plus the best earlier state."
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "Try skip and take, then keep the greater value."
+        },
+        {
+          "level": 2,
+          "text": "Taking an item adds its value to a state from the previous row with less capacity."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "K06",
+      "position": 12,
+      "phase": "skeleton",
+      "kind": "core",
+      "title": "Check the running time",
+      "prompt": "The algorithm fills a table with n item rows and W capacity columns.",
+      "skill_codes": [
+        "SK08"
+      ],
+      "response_type": "single_choice",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "time",
+            "type": "single_choice",
+            "prompt": "What is the running time of this DP method?",
+            "config": {
+              "options": [
+                {
+                  "id": "nw",
+                  "label": "O(nW)"
+                },
+                {
+                  "id": "power",
+                  "label": "O(2ⁿ)"
+                },
+                {
+                  "id": "log",
+                  "label": "O(log W)"
+                },
+                {
+                  "id": "square",
+                  "label": "O(n²)"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "time": {
+            "validator": "choice_equals",
+            "expected": "nw",
+            "correct_feedback": "Right. The algorithm considers n × W item-capacity states, each in constant time: O(nW).",
+            "incorrect_feedback": "Count how many (item, capacity) states the loops visit."
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "One loop runs over items; the other over capacity."
+        },
+        {
+          "level": 2,
+          "text": "Multiply the two loop ranges to estimate the number of table entries."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    },
+    {
+      "stage_key": "R01",
+      "position": 13,
+      "phase": "reflect",
+      "kind": "transfer",
+      "title": "What if the rule changes?",
+      "prompt": "Suppose you can take an item more than once. Would the original take rule still work?",
+      "skill_codes": [
+        "SK03",
+        "SK05"
+      ],
+      "response_type": "single_choice",
+      "public_config": {
+        "task_flow": "sequential",
+        "tasks": [
+          {
+            "task_key": "reuse",
+            "type": "single_choice",
+            "prompt": "Which change allows items to be reused in dynamic programming?",
+            "config": {
+              "options": [
+                {
+                  "id": "same_row",
+                  "label": "A take transition may reuse the current item row"
+                },
+                {
+                  "id": "binary",
+                  "label": "Selections must still be 0 or 1"
+                },
+                {
+                  "id": "greedy",
+                  "label": "Ratio greedy becomes always optimal"
+                },
+                {
+                  "id": "no_change",
+                  "label": "The standard 0/1 recurrence remains unchanged"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "validation_config": {
+        "tasks": {
+          "reuse": {
+            "validator": "choice_equals",
+            "expected": "same_row",
+            "correct_feedback": "Yes. This is unbounded knapsack. The take step can use the current row because the item may be chosen again.",
+            "incorrect_feedback": "Think about which DP row would let you take the same item again.",
+            "diagnostics": {
+              "binary": "REUSE_VARIANT_CONFUSION",
+              "no_change": "REUSE_VARIANT_CONFUSION"
+            },
+            "diagnostic_feedback": {
+              "REUSE_VARIANT_CONFUSION": "The 0/1 rule prevents using the current item twice."
+            }
+          }
+        },
+        "on_complete": {
+          "message": "Step completed."
+        }
+      },
+      "hints": [
+        {
+          "level": 1,
+          "text": "The original problem allows each item only once."
+        },
+        {
+          "level": 2,
+          "text": "When reuse is allowed, the take term may use the current row."
+        }
+      ],
+      "completion_policy": "all_tasks_accepted"
+    }
+  ]
+}
