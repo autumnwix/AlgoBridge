@@ -5,3 +5,21 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
 ```
+
+
+**Answer**
+
+B The total value of packed items
+Given info, goal, limit, choice rule
+2, [2,3,4], [3,4,5], 7
+max, v
+w, <=
+BC
+miss the best answer
+DP, 1+2
+max v
+dp[i-1][c], i-1, c-w, max
+1,1,1
+7, 9
+O(nW)
+A
