@@ -9,7 +9,7 @@ py -3 -m venv .venv
 
 **Answer**
 
-B The total value of packed items
+B The total value of packed items. 
 Given info, goal, limit, choice rule
 2, [2,3,4], [3,4,5], 7
 max, v
