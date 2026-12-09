@@ -7,8 +7,19 @@ This repository is for SP1 at Assumption University, Thailand, developed by Autu
 This README is mainly used to track progress and link important project documents.
 
 ## Current Status
-- **Phase:** planning and system design
-- **Current week**: week 0 - project doc draft & setup
+- **Phase:** local MVP EX001 v3
+- **Current week**: week 04-05
+- **Next Meeting** Dec 22
+- **Current Work** by 2026-12-09
+    - a local, guest-only ex001 FASTAPI web MVP v2 --> v3
+    - working on:
+        - full/focused practice mode
+        - read-only completed task navigation bar
+        - session-aware summary
+        - visual DP table
+    - not for now:
+        - Next.js, Expo, Supabase, SQL
+        - student dashboard, admin 
 
 ## Progress track
 - [Notion - 12 week plan](https://app.notion.com/p/AlgoBridge-12-Week-Plan-4163adfc60d18028b1b6fc33f5cefd91?source=copy_link)
